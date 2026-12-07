@@ -59,6 +59,8 @@ header div svg { width:62px; flex:none; }
 .persona { flex:1; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; border-left:8px solid var(--c) !important; border-radius:4px 0 0 4px !important; }
 .persona b { font:400 21px/1.2 var(--titulo); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
 .persona span { flex:none; text-align:right; white-space:nowrap; font-weight:700; color:var(--c); }
+.persona b small { font:600 14px/1.3 Barlow,sans-serif; text-transform:none; letter-spacing:0; margin-top:3px; }
+.guia { padding:4px 0 6px; font-weight:600; }
 .persona small { display:block; color:#6e4a42; font-weight:400; font-size:14px; }
 .boleto .tilde { width:88px; flex:none; padding:4px; font-size:14px; font-weight:600; color:#6e4a42; border-left:2px dashed #c9b994; border-radius:0 4px 4px 0; }
 .boleto .tilde.si { color:#12704a; }
@@ -103,6 +105,7 @@ dialog .fuerte { background:var(--tinta); border-color:var(--tinta); color:var(-
     <div><p id="estado"></p><svg viewBox="66 58 658 544" aria-hidden="true"><mask id="k"><path fill="#fff" d="M138 62h130v536H138z"/><circle cx="198" cy="335" r="143"/><path fill="#fff" d="M510 62h155L488 244H325zM322 262h146v146H322zM480 294l54-24v124l-54-22zM554 272l166-78v276l-166-76zM338 426h132l18-12 177 184H505z"/><circle cx="198" cy="335" r="143"/><circle cx="198" cy="335" r="127" fill="#fff"/><g><circle cx="140" cy="279" r="32"/><circle cx="252" cy="279" r="32"/><circle cx="140" cy="390" r="32"/><circle cx="252" cy="390" r="32"/><circle cx="198" cy="335" r="22"/><circle cx="402" cy="335" r="31"/></g></mask><path fill="#fff5ec" mask="url(#k)" d="M0 0h800v700H0z"/></svg></div>
   </header>
   <button id="instalar" class="fuerte ancho" style="margin:0 0 16px" data-a="instalar" hidden>Instalar la app</button>
+  <button id="faltaPrecio" class="fuerte ancho" style="margin:0 0 16px" data-a="tab" data-id="menu" hidden>Falta poner el precio de la entrada</button>
   <form id="formPersona" class="fila">
     <input id="nombre" class="crece" placeholder="¿Quién llegó?" aria-label="Agregar persona" autocomplete="off" autocapitalize="words" enterkeyhint="done">
     <button class="fuerte x" aria-label="Agregar">+</button>
@@ -128,8 +131,8 @@ dialog .fuerte { background:var(--tinta); border-color:var(--tinta); color:var(-
 
 <nav>
   <button data-a="tab" data-id="noche"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v12"/></svg>Noche</button>
-  <button data-a="tab" data-id="resumen"><svg class="ico" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Resumen</button>
   <button data-a="tab" data-id="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14l-6 8v7M9 20h8M5 4l8 8"/></svg>Menú</button>
+  <button data-a="tab" data-id="resumen"><svg class="ico" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Resumen</button>
 </nav>
 <dialog id="dialogo"><p></p><form method="dialog" class="fila"><button value="">Cancelar</button><button class="fuerte" value="si">Sí</button></form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -186,9 +189,10 @@ function totales() {
   const efectivo = suma(items.filter(i => i.pago === 'efectivo'));
   const transferencia = suma(items.filter(i => i.pago === 'transferencia'));
   const vendido = suma(items);
+  const entradas = items.filter(i => i.esEntrada && i.pago);
   return {
     personas: S.personas.length,
-    entradas: items.filter(i => i.esEntrada && i.pago).length,
+    entradas: entradas.length, porEntradas: suma(entradas), porConsumo: efectivo + transferencia - suma(entradas),
     vendido, efectivo, transferencia, cobrado: efectivo + transferencia,
     pendiente: vendido - efectivo - transferencia,
     unidades: Object.entries(unidades).sort((a, b) => b[1] - a[1]),
@@ -199,9 +203,11 @@ function textoNoche() {
   const t = totales();
   return [
     `*Casa Kinor - ${dia(S.fecha || Date.now())}*`,
-    `Personas: ${t.personas} (entradas cobradas: ${t.entradas})`,
+    `Personas: ${t.personas}`,
     `Vendido: ${plata(t.vendido)}`,
     `Cobrado: ${plata(t.cobrado)} (efectivo ${plata(t.efectivo)} / transferencia ${plata(t.transferencia)})`,
+    `Por entradas (${t.entradas}): ${plata(t.porEntradas)}`,
+    `Por consumo: ${plata(t.porConsumo)}`,
     `Pendiente: ${plata(t.pendiente)}`,
     ...(t.unidades.length ? ['', '*Ventas*', ...t.unidades.map(([n, c]) => `${c} x ${n}`)] : []),
     ...(t.pendiente ? ['', '*Deben*', ...deudores().map(p => `${p.nombre}: ${plata(deuda(p))}`)] : []),
@@ -228,12 +234,13 @@ function render() {
   ({ noche: verNoche, persona: verPersona, resumen: verResumen, menu: verMenu })[vista]();
 }
 
-const toggleMedio = () => `<div class="fila medio">` + ['efectivo', 'transferencia'].map(m =>
+const toggleMedio = () => `<p class="guia">¿Cómo paga?</p><div class="fila medio">` + ['efectivo', 'transferencia'].map(m =>
   `<button data-a="medio" data-id="${m}" class="${S.medio === m ? 'si' : ''}">${m === 'efectivo' ? 'Efectivo' : 'Transferencia'}</button>`).join('') + `</div>`;
 
 function verNoche() {
   const t = totales();
   $('estado').textContent = !t.personas ? 'Que empiece la función' : `${t.personas} ${t.personas === 1 ? 'persona' : 'personas'}, ${t.pendiente ? 'faltan ' + plata(t.pendiente) : 'todo cobrado'}`;
+  $('faltaPrecio').hidden = S.entrada > 0;
   const q = normal($('buscar').value.trim());
   const gente = S.personas.filter(p => normal(p.nombre).includes(q))
     .sort((a, b) => !!deuda(b) - !!deuda(a) || porNombre(a, b));
@@ -241,28 +248,30 @@ function verNoche() {
     const d = deuda(p), pago = entradaDe(p).pago;
     return `<div class="boleto ${d ? 'debe' : 'ok'}">
       <button class="persona" data-a="abrir" data-id="${p.id}">
-        <b>${esc(p.nombre)}</b><span>${d ? 'Debe ' + plata(d) : '✓ Pagó'}<small>Consumió ${plata(total(p))}</small></span>
+        <b>${esc(p.nombre)}<small>+ Anotar consumo</small></b><span>${d ? 'Debe ' + plata(d) : '✓ Pagó'}<small>Total ${plata(total(p))}</small></span>
       </button>
-      <button class="tilde ${pago ? 'si' : ''}" data-a="entrada" data-id="${p.id}" aria-pressed="${!!pago}"><span class="caja"></span>Entrada</button>
+      <button class="tilde ${pago ? 'si' : ''}" data-a="entrada" data-id="${p.id}" aria-pressed="${!!pago}"><span class="caja"></span>${pago ? 'Entrada pagada' : 'Cobrar entrada'}</button>
     </div>`;
   }).join('') || `<p>${q ? 'Nadie con ese nombre.' : 'Todavía no llegó nadie. Anotá arriba a la primera persona.'}</p>`);
 }
 
 function verPersona() {
-  const p = abierta, d = deuda(p);
+  const p = abierta, d = deuda(p), debeAmbas = d && !entradaDe(p).pago && d > entradaDe(p).precio;
   $('persona').innerHTML = `
     <div class="cabecera fila">
       <button class="x" data-a="volver" aria-label="Volver">←</button>
       <b class="crece">${esc(p.nombre)}</b>
       <b style="color:var(--${d ? 'rojo' : 'verde'})">${d ? 'Debe ' + plata(d) : '✓ Pagó'}</b>
     </div>
+    ${S.menu.length ? '<p class="guia">Tocá lo que consume</p>' : ''}
     <div class="grilla">${S.menu.map(m =>
       `<button data-a="sumar" data-id="${m.id}">${esc(m.nombre)}<small>${plata(m.precio)}</small></button>`).join('')}</div>
     ${S.menu.length ? '' : '<p>Cargá los productos en la pestaña Menú.</p>'}
     <button class="ancho" data-a="deshacer" ${p.items.length > 1 ? '' : 'disabled'}>Deshacer último</button>
     <h2>Cuenta: ${plata(total(p))}</h2>
     ${toggleMedio()}
-    <button class="fuerte ancho" style="margin:0 0 12px" data-a="pagoTodo" ${d ? '' : 'disabled'}>Pagó todo ${d ? plata(d) : ''}</button>
+    <button class="fuerte ancho" style="margin:0 0 12px" data-a="pagoTodo" ${d ? '' : 'disabled'}>Cobrar todo ${d ? plata(d) : ''}${debeAmbas ? '<br>(entrada + consumo)' : ''}</button>
+    <p class="guia">O tocá lo que ya pagó</p>
     ${p.items.map(i => `<div class="fila">
       <button class="crece cuenta ${i.pago ? 'si' : ''}" data-a="pagar" data-id="${i.id}" aria-pressed="${!!i.pago}">
         <span class="caja"></span>${esc(i.nombre)}<span>${plata(i.precio)}</span></button>
@@ -277,8 +286,9 @@ function verResumen() {
   const dato = (n, v) => `<div class="dato"><span>${n}</span><b>${v}</b></div>`;
   $('resumen').innerHTML = `
     <h2>Esta noche</h2>
-    ${dato('Personas', t.personas)}${dato('Entradas cobradas', t.entradas)}
+    ${dato('Personas', t.personas)}
     ${dato('Total vendido', plata(t.vendido))}${dato('Total cobrado', plata(t.cobrado))}
+    ${dato(`· por entradas (${t.entradas})`, plata(t.porEntradas))}${dato('· por consumo', plata(t.porConsumo))}
     ${dato('· en efectivo', plata(t.efectivo))}${dato('· por transferencia', plata(t.transferencia))}
     ${dato('Pendiente', `<span class="${t.pendiente ? 'peligro' : ''}">${plata(t.pendiente)}</span>`)}
     <h2>Unidades vendidas</h2>
@@ -404,9 +414,13 @@ $('productos').onchange = e => {
   e.target.value = campo === 'precio' ? plata(m.precio) : m.nombre;
   persistir();
 };
+// El precio de la entrada vale para los que no pagaron y para los marcados cuando todavía no había precio
+function ponerEntrada() {
+  S.personas.map(entradaDe).filter(i => !i.pago || !i.precio).forEach(i => i.precio = S.entrada);
+}
 $('entrada').onchange = e => {
   S.entrada = aNumero(e.target.value);
-  S.personas.map(entradaDe).filter(i => !i.pago).forEach(i => i.precio = S.entrada);
+  ponerEntrada();
   e.target.value = plata(S.entrada);
   persistir();
 };
@@ -423,6 +437,7 @@ addEventListener('appinstalled', () => $('instalar').hidden = true);
 navigator.storage?.persist?.();   // pide al navegador que no borre los datos
 navigator.serviceWorker?.register('sw.js').catch(() => {});   // para que abra sin internet
 
+ponerEntrada();   // corrige entradas que quedaron en $0
 render();
 </script>
 </body>

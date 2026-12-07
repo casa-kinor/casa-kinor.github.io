@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Casa Kinor</title>
+<meta name="claude:search" content="App de celular para una noche de proyección: anota quién pagó la entrada, qué consumió cada persona y quién debe. Cada persona es un boleto de cine, rojo si debe y verde si pagó. Incluye resumen, menú con precios e historial. También: caja, cuentas, barra, tab tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Casa Kinor">
+<meta name="theme-color" content="#1b1f4b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Yeseva+One&display=swap">
+<style>
+/* IDEA: noche de cine en casa. Cada persona es un boleto; el talón es su entrada.
+   Cielo índigo, boletos marfil, luz de proyector color durazno. Siempre de noche. */
+:root { color-scheme:dark; --fondo:#1b1f4b; --caja:#272c63; --linea:#454b8c; --texto:#fff6e6; --suave:#b9bce6;
+        --rojo:#ff9488; --verde:#7fe0ac; --acento:#ffbe98; --tinta:#1b1f4b; --marfil:#fff3dc; --titulo:'Yeseva One',Georgia,serif; }
+* { box-sizing:border-box; margin:0; min-width:0; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
+html { background:var(--fondo); }
+body { color:var(--texto); background:var(--fondo); font:17px/1.35 Figtree,system-ui,sans-serif; max-width:560px; margin:auto;
+       padding:calc(12px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom)); }
+button, input, .boton { font:inherit; color:inherit; border:1px solid var(--linea); border-radius:16px; background:var(--caja); min-height:52px; padding:8px 16px; }
+button { cursor:pointer; touch-action:manipulation; }
+button:active { transform:scale(.97); }
+button:disabled { opacity:.4; }
+:focus-visible { outline:3px solid var(--acento); outline-offset:2px; }
+input::placeholder { color:var(--suave); opacity:1; }
+svg.ico { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+h2 { font:400 23px/1.1 var(--titulo); margin:28px 0 12px; }
+p { color:var(--suave); padding:10px 0; }
+.fila { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+.crece { flex:1; width:100%; overflow-wrap:anywhere; }
+.fuerte { background:var(--acento); color:var(--tinta); border-color:var(--acento); font-weight:700; }
+.ancho { width:100%; margin-top:10px; }
+.boton { display:flex; align-items:center; justify-content:center; text-decoration:none; }
+.wsp { background:#7fe0ac; border-color:#7fe0ac; color:#0d3323; font-weight:700; }
+.peligro { color:var(--rojo); }
+.x { width:52px; flex:none; padding:0; color:var(--suave); }
+.x.fuerte { color:var(--tinta); font-size:24px; }
+.precio { width:112px; flex:none; text-align:right; }
+
+header { position:relative; height:196px; margin:calc(-12px - env(safe-area-inset-top)) -16px 16px; overflow:hidden; }
+header svg { position:absolute; inset:0; width:100%; height:100%; }
+header div { position:absolute; left:20px; bottom:20px; }
+header h1 { font:400 40px/1 var(--titulo); }
+#estado { color:var(--texto); padding:8px 0 0; }
+
+.boleto { display:flex; margin-bottom:10px; border-radius:16px; background:var(--marfil); color:var(--tinta); --c:#c3271b;
+  -webkit-mask:radial-gradient(circle 8px at calc(100% - 88px) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at calc(100% - 88px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 8px at calc(100% - 88px) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at calc(100% - 88px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat; }
+.boleto.ok { --c:#12704a; }
+.boleto button { border:0; background:none; border-radius:16px; min-height:78px; }
+.boleto :focus-visible { outline-color:var(--c); outline-offset:-4px; }
+.persona { flex:1; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; border-left:8px solid var(--c) !important; border-radius:16px 0 0 16px !important; }
+.persona b { font-size:19px; overflow-wrap:anywhere; }
+.persona span { text-align:right; white-space:nowrap; font-weight:700; color:var(--c); }
+.persona small { display:block; color:#5a5c80; font-weight:400; font-size:14px; }
+.boleto .tilde { width:88px; flex:none; padding:4px; font-size:14px; font-weight:600; color:#5a5c80; border-left:2px dashed #c9b994; border-radius:0 16px 16px 0; }
+.boleto .tilde.si { color:#12704a; }
+.caja { display:grid; place-items:center; flex:none; width:26px; height:26px; margin:0 auto 4px; border:2px solid currentColor; border-radius:50%; }
+.caja::after { content:''; width:12px; height:6px; margin-top:-4px; }
+.si > .caja { background:#12704a; border-color:#12704a; }
+.si > .caja::after { border:solid #fff; border-width:0 0 3px 3px; transform:rotate(-45deg); }
+
+.medio { background:var(--caja); border-radius:18px; padding:4px; gap:4px; }
+.medio button { flex:1; min-height:46px; border:0; background:none; border-radius:14px; color:var(--suave); padding:4px; }
+.medio .si { background:var(--marfil); color:var(--tinta); font-weight:700; }
+.cabecera { position:sticky; top:0; background:var(--fondo); padding:calc(8px + env(safe-area-inset-top)) 0 8px; margin-top:calc(-8px - env(safe-area-inset-top)); z-index:1; }
+.cabecera b { font:400 25px/1.1 var(--titulo); }
+.cabecera b + b { font:700 19px Figtree,sans-serif; white-space:nowrap; }
+.grilla { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.grilla button { min-height:88px; font-weight:700; overflow-wrap:anywhere; background:var(--marfil); border:0; color:var(--tinta); }
+.grilla small { display:block; font-size:16px; font-weight:400; }
+.cuenta { display:flex; align-items:center; gap:12px; text-align:left; }
+.cuenta .caja { margin:0; } .cuenta span:last-child { margin-left:auto; flex:none; }
+.cuenta.si { color:var(--verde); }
+.via { width:auto; padding:0 10px; font-size:14px; }
+.dato { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--linea); }
+.dato b { white-space:nowrap; }
+
+nav { position:fixed; bottom:calc(12px + env(safe-area-inset-bottom)); left:16px; right:16px; max-width:528px; margin:auto; display:flex; gap:4px; padding:6px; background:#111436; border-radius:26px; z-index:2; box-shadow:0 4px 18px #0b0d2a99; }
+nav button { flex:1; min-height:60px; border:0; border-radius:20px; background:none; color:var(--suave); padding:4px; font-size:14px; }
+nav svg { display:block; margin:0 auto 2px; }
+nav .si { background:var(--acento); color:var(--tinta); font-weight:700; }
+dialog { margin:auto; width:min(420px,calc(100% - 32px)); max-height:80%; overflow:auto; border:0; border-radius:24px; padding:22px; background:var(--marfil); color:var(--tinta); }
+dialog::backdrop { background:#0b0d2acc; }
+dialog p { color:inherit; white-space:pre-line; padding:0 0 16px; }
+dialog .fila { margin:0; } dialog button { flex:1; background:none; border-color:#b9a987; }
+dialog .fuerte { background:var(--tinta); border-color:var(--tinta); color:var(--texto); }
+#toast { position:fixed; left:16px; right:16px; bottom:calc(110px + env(safe-area-inset-bottom)); max-width:400px; margin:auto; padding:14px; border-radius:16px; background:var(--marfil); color:var(--tinta); text-align:center; font-weight:600; z-index:3; }
+</style>
+</head>
+<body>
+
+<section id="noche">
+  <header>
+    <svg viewBox="0 0 400 196" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#343a91"/><stop offset="1" stop-color="#1b1f4b"/></linearGradient>
+        <radialGradient id="luz"><stop stop-color="#fff3dc"/><stop offset="1" stop-color="#ffbe98"/></radialGradient>
+        <linearGradient id="haz"><stop stop-color="#ffbe98" stop-opacity="0"/><stop offset="1" stop-color="#ffbe98" stop-opacity=".4"/></linearGradient>
+      </defs>
+      <path fill="url(#cielo)" d="M0 0h400v196H0z"/>
+      <path fill="url(#haz)" d="M0 -20 318 96 0 150z"/>
+      <g fill="#fff3dc"><circle cx="32" cy="30" r="1.5"/><circle cx="112" cy="20" r="2"/><circle cx="196" cy="40" r="1.5"/><circle cx="240" cy="16" r="1.5"/></g>
+      <circle cx="314" cy="92" r="70" fill="url(#luz)"/>
+      <g fill="none" stroke="#1b1f4b" stroke-linecap="round">
+        <path stroke-width="9" d="M300 132C258 122 262 82 276 70c10-9 8-24-4-26M328 132c42-10 38-50 24-62-10-9-8-24 4-26"/>
+        <path stroke-width="7" d="M268 62h92"/><path stroke-width="11" d="M296 135h36"/>
+        <path stroke-width="2.5" d="M302 64v68M310 64v68M318 64v68M326 64v68"/>
+      </g>
+    </svg>
+    <div><h1>Casa<br>Kinor</h1><p id="estado"></p></div>
+  </header>
+  <form id="formPersona" class="fila">
+    <input id="nombre" class="crece" placeholder="¿Quién llegó?" aria-label="Agregar persona" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+    <button class="fuerte x" aria-label="Agregar">+</button>
+  </form>
+  <input id="buscar" type="search" class="ancho" style="margin:0 0 10px" placeholder="Buscar por nombre" aria-label="Buscar por nombre" autocomplete="off">
+  <div id="lista"></div>
+</section>
+
+<section id="persona" hidden></section>
+<section id="resumen" hidden></section>
+
+<section id="menu" hidden>
+  <h2>Precio de la entrada</h2>
+  <input id="entrada" class="ancho" style="margin:0" inputmode="numeric" aria-label="Precio de la entrada">
+  <h2>Productos, combos y promos</h2>
+  <div id="productos"></div>
+  <form id="formProducto" class="fila">
+    <input id="pNombre" class="crece" placeholder="Nuevo" aria-label="Nombre del producto" autocomplete="off">
+    <input id="pPrecio" class="precio" placeholder="$" aria-label="Precio" inputmode="numeric" autocomplete="off">
+    <button class="fuerte x" aria-label="Agregar producto">+</button>
+  </form>
+</section>
+
+<nav>
+  <button data-a="tab" data-id="noche"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v12"/></svg>Noche</button>
+  <button data-a="tab" data-id="resumen"><svg class="ico" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Resumen</button>
+  <button data-a="tab" data-id="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14l-6 8v7M9 20h8M5 4l8 8"/></svg>Menú</button>
+</nav>
+<dialog id="dialogo"><p></p><form method="dialog" class="fila"><button value="">Cancelar</button><button class="fuerte" value="si">Sí</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+// ---------- Datos ----------
+// La entrada es el primer ítem de cada persona (esEntrada). pago: null | 'efectivo' | 'transferencia'
+const CLAVE = 'casa-kinor';
+const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } };
+const cargar = () => leer() ||
+  { menu: [], entrada: 0, personas: [], historial: [], fecha: null, medio: 'efectivo', sig: 1 };
+let S = cargar();
+let tab = 'noche', abierta = null, scrollLista = 0;
+
+function persistir() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(S)); }
+  catch { avisar('¡Ojo! No se pudo guardar en este navegador.'); }
+}
+function guardar() { persistir(); render(); }
+
+// ---------- Utilidades ----------
+const $ = id => document.getElementById(id);
+const nuevoId = () => String(S.sig++);
+const plata = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const aNumero = t => Number(t.split(',')[0].replace(/\D/g, '')) || 0;
+const esc = t => t.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const normal = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const suma = items => items.reduce((t, i) => t + i.precio, 0);
+const total = p => suma(p.items);
+const deuda = p => suma(p.items.filter(i => !i.pago));
+const entradaDe = p => p.items.find(i => i.esEntrada);
+const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
+const deudores = () => S.personas.filter(p => deuda(p)).sort(porNombre);
+const dia = iso => new Date(iso).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+
+function avisar(texto) {
+  $('toast').textContent = texto; $('toast').hidden = false;
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => $('toast').hidden = true, 3000);
+}
+function preguntar(texto) {
+  const d = $('dialogo');
+  d.querySelector('p').textContent = texto;
+  d.returnValue = '';
+  d.showModal();
+  return new Promise(ok => d.onclose = () => ok(d.returnValue === 'si'));
+}
+
+function totales() {
+  const items = S.personas.flatMap(p => p.items);
+  const unidades = {};
+  items.filter(i => !i.esEntrada).forEach(i => unidades[i.nombre] = (unidades[i.nombre] || 0) + 1);
+  const efectivo = suma(items.filter(i => i.pago === 'efectivo'));
+  const transferencia = suma(items.filter(i => i.pago === 'transferencia'));
+  const vendido = suma(items);
+  return {
+    personas: S.personas.length,
+    entradas: items.filter(i => i.esEntrada && i.pago).length,
+    vendido, efectivo, transferencia, cobrado: efectivo + transferencia,
+    pendiente: vendido - efectivo - transferencia,
+    unidades: Object.entries(unidades).sort((a, b) => b[1] - a[1]),
+  };
+}
+
+function textoNoche() {
+  const t = totales();
+  return [
+    `*Casa Kinor - ${dia(S.fecha || Date.now())}*`,
+    `Personas: ${t.personas} (entradas cobradas: ${t.entradas})`,
+    `Vendido: ${plata(t.vendido)}`,
+    `Cobrado: ${plata(t.cobrado)} (efectivo ${plata(t.efectivo)} / transferencia ${plata(t.transferencia)})`,
+    `Pendiente: ${plata(t.pendiente)}`,
+    ...(t.unidades.length ? ['', '*Ventas*', ...t.unidades.map(([n, c]) => `${c} x ${n}`)] : []),
+    ...(t.pendiente ? ['', '*Deben*', ...deudores().map(p => `${p.nombre}: ${plata(deuda(p))}`)] : []),
+  ].join('\n');
+}
+
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch { // navegadores sin permiso de portapapeles
+    const t = document.body.appendChild(document.createElement('textarea'));
+    t.value = texto; t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    if (!ok) return avisar('No se pudo copiar.');
+  }
+  avisar('Copiado. Pegalo en WhatsApp.');
+}
+
+// ---------- Pantallas ----------
+function render() {
+  const vista = abierta ? 'persona' : tab;
+  for (const id of ['noche', 'persona', 'resumen', 'menu']) $(id).hidden = id !== vista;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('si', b.dataset.id === tab));
+  ({ noche: verNoche, persona: verPersona, resumen: verResumen, menu: verMenu })[vista]();
+}
+
+const toggleMedio = () => `<div class="fila medio">` + ['efectivo', 'transferencia'].map(m =>
+  `<button data-a="medio" data-id="${m}" class="${S.medio === m ? 'si' : ''}">${m === 'efectivo' ? 'Efectivo' : 'Transferencia'}</button>`).join('') + `</div>`;
+
+function verNoche() {
+  const t = totales();
+  $('estado').textContent = !t.personas ? 'Que empiece la función' : `${t.personas} ${t.personas === 1 ? 'persona' : 'personas'}, ${t.pendiente ? 'faltan ' + plata(t.pendiente) : 'todo cobrado'}`;
+  const q = normal($('buscar').value.trim());
+  const gente = S.personas.filter(p => normal(p.nombre).includes(q))
+    .sort((a, b) => !!deuda(b) - !!deuda(a) || porNombre(a, b));
+  $('lista').innerHTML = toggleMedio() + (gente.map(p => {
+    const d = deuda(p), pago = entradaDe(p).pago;
+    return `<div class="boleto ${d ? 'debe' : 'ok'}">
+      <button class="persona" data-a="abrir" data-id="${p.id}">
+        <b>${esc(p.nombre)}</b><span>${d ? 'Debe ' + plata(d) : '✓ Pagó'}<small>Consumió ${plata(total(p))}</small></span>
+      </button>
+      <button class="tilde ${pago ? 'si' : ''}" data-a="entrada" data-id="${p.id}" aria-pressed="${!!pago}"><span class="caja"></span>Entrada</button>
+    </div>`;
+  }).join('') || `<p>${q ? 'Nadie con ese nombre.' : 'Todavía no llegó nadie. Anotá arriba a la primera persona.'}</p>`);
+}
+
+function verPersona() {
+  const p = abierta, d = deuda(p);
+  $('persona').innerHTML = `
+    <div class="cabecera fila">
+      <button class="x" data-a="volver" aria-label="Volver">←</button>
+      <b class="crece">${esc(p.nombre)}</b>
+      <b style="color:var(--${d ? 'rojo' : 'verde'})">${d ? 'Debe ' + plata(d) : '✓ Pagó'}</b>
+    </div>
+    <div class="grilla">${S.menu.map(m =>
+      `<button data-a="sumar" data-id="${m.id}">${esc(m.nombre)}<small>${plata(m.precio)}</small></button>`).join('')}</div>
+    ${S.menu.length ? '' : '<p>Cargá los productos en la pestaña Menú.</p>'}
+    <button class="ancho" data-a="deshacer" ${p.items.length > 1 ? '' : 'disabled'}>Deshacer último</button>
+    <h2>Cuenta: ${plata(total(p))}</h2>
+    ${toggleMedio()}
+    <button class="fuerte ancho" style="margin:0 0 12px" data-a="pagoTodo" ${d ? '' : 'disabled'}>Pagó todo ${d ? plata(d) : ''}</button>
+    ${p.items.map(i => `<div class="fila">
+      <button class="crece cuenta ${i.pago ? 'si' : ''}" data-a="pagar" data-id="${i.id}" aria-pressed="${!!i.pago}">
+        <span class="caja"></span>${esc(i.nombre)}<span>${plata(i.precio)}</span></button>
+      ${i.pago ? `<button class="x via" data-a="cambiarMedio" data-id="${i.id}" aria-label="Pagó con ${i.pago}, tocar para cambiar">${i.pago === 'efectivo' ? 'Efect.' : 'Transf.'}</button>` : ''}
+      ${i.esEntrada ? '' : `<button class="x" data-a="quitar" data-id="${i.id}" aria-label="Quitar">✕</button>`}
+    </div>`).join('')}
+    <button class="peligro ancho" style="margin-top:28px" data-a="borrarPersona">Borrar persona</button>`;
+}
+
+function verResumen() {
+  const t = totales();
+  const dato = (n, v) => `<div class="dato"><span>${n}</span><b>${v}</b></div>`;
+  $('resumen').innerHTML = `
+    <h2>Esta noche</h2>
+    ${dato('Personas', t.personas)}${dato('Entradas cobradas', t.entradas)}
+    ${dato('Total vendido', plata(t.vendido))}${dato('Total cobrado', plata(t.cobrado))}
+    ${dato('· en efectivo', plata(t.efectivo))}${dato('· por transferencia', plata(t.transferencia))}
+    ${dato('Pendiente', `<span class="${t.pendiente ? 'peligro' : ''}">${plata(t.pendiente)}</span>`)}
+    <h2>Unidades vendidas</h2>
+    ${t.unidades.map(([n, c]) => dato(esc(n), c)).join('') || '<p>Nada todavía.</p>'}
+    <a class="boton wsp ancho" style="margin-top:24px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(textoNoche())}">Enviar por WhatsApp</a>
+    <button class="ancho" data-a="exportar">Copiar resumen</button>
+    <button class="peligro ancho" data-a="cerrar" ${t.personas ? '' : 'disabled'}>Cerrar noche</button>
+    <h2>Noches anteriores</h2>
+    ${S.historial.map(h => `<div class="dato"><span>${dia(h.fecha)}<br><small>${h.personas} personas · cobrado ${plata(h.cobrado)}${
+      h.deben.length ? '<br>Quedaron debiendo: ' + esc(h.deben.join(', ')) : ''}</small></span><b>${plata(h.vendido)}</b></div>`).join('') || '<p>Todavía no cerraste ninguna.</p>'}`;
+}
+
+function verMenu() {
+  $('entrada').value = plata(S.entrada);
+  $('productos').innerHTML = S.menu.map(m => `<div class="fila">
+    <input class="crece" data-id="${m.id}" data-campo="nombre" value="${esc(m.nombre)}" aria-label="Nombre">
+    <input class="precio" data-id="${m.id}" data-campo="precio" value="${plata(m.precio)}" inputmode="numeric" aria-label="Precio">
+    <button class="x" data-a="borrarProducto" data-id="${m.id}" aria-label="Borrar">✕</button>
+  </div>`).join('');
+}
+
+// ---------- Acciones de los botones (data-a) ----------
+const item = id => abierta.items.find(i => i.id === id);
+const alternarPago = async i => {
+  if (i.pago && !await preguntar(`¿Desmarcar el pago de "${i.nombre}"?`)) return;
+  i.pago = i.pago ? null : S.medio;
+};
+const quitar = async i => {
+  if (i.pago && !await preguntar(`"${i.nombre}" ya está pagado. ¿Quitarlo igual?`)) return;
+  abierta.items = abierta.items.filter(x => x !== i);
+};
+
+const acciones = {
+  tab(id) { tab = id; abierta = null; scrollTo(0, 0); },
+  abrir(id) {
+    scrollLista = scrollY;
+    abierta = S.personas.find(p => p.id === id);
+    $('buscar').value = '';
+    history.pushState(null, '');   // así el "atrás" del celular vuelve a la lista
+    scrollTo(0, 0);
+  },
+  volver() { cerrarPersona(); history.back(); },
+  medio(id) { S.medio = id; },
+  entrada(id) { return alternarPago(entradaDe(S.personas.find(p => p.id === id))); },
+  sumar(id) {
+    const { nombre, precio } = S.menu.find(m => m.id === id);
+    abierta.items.push({ id: nuevoId(), nombre, precio, pago: null });
+  },
+  deshacer() { return quitar(abierta.items.at(-1)); },
+  quitar(id) { return quitar(item(id)); },
+  pagar(id) { return alternarPago(item(id)); },
+  cambiarMedio(id) { const i = item(id); i.pago = i.pago === 'efectivo' ? 'transferencia' : 'efectivo'; },
+  pagoTodo() { abierta.items.forEach(i => i.pago ||= S.medio); },
+  async borrarPersona() {
+    if (!await preguntar(`¿Borrar a ${abierta.nombre} y toda su cuenta?`)) return;
+    S.personas = S.personas.filter(p => p !== abierta);
+    cerrarPersona(); history.back();
+  },
+  async borrarProducto(id) {
+    const m = S.menu.find(m => m.id === id);
+    if (await preguntar(`¿Borrar "${m.nombre}" del menú?`)) S.menu = S.menu.filter(x => x !== m);
+  },
+  exportar() { copiar(textoNoche()); },
+  async cerrar() {
+    const deben = deudores().map(p => `${p.nombre} ${plata(deuda(p))}`);
+    const aviso = deben.length ? `¡OJO! Todavía deben:\n${deben.join('\n')}\n\n` : '';
+    if (!await preguntar(aviso + '¿Cerrar la noche? La lista queda vacía.')) return;
+    const { personas, vendido, cobrado, pendiente } = totales();
+    S.historial.unshift({ fecha: S.fecha, personas, vendido, cobrado, pendiente, deben });
+    S.personas = []; S.fecha = null;
+    scrollTo(0, 0);
+  },
+};
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]');
+  if (b) { await acciones[b.dataset.a](b.dataset.id); guardar(); }
+});
+
+// ---------- Formularios ----------
+$('formPersona').onsubmit = e => {
+  e.preventDefault();
+  const nombre = $('nombre').value.trim();
+  if (!nombre) return;
+  S.fecha ||= new Date().toISOString();   // la noche lleva la fecha de la primera persona, aunque cierre de madrugada
+  S.personas.push({ id: nuevoId(), nombre, items: [{ id: nuevoId(), nombre: 'Entrada', precio: S.entrada, pago: null, esEntrada: true }] });
+  $('nombre').value = $('buscar').value = '';
+  guardar();
+};
+$('buscar').oninput = verNoche;
+
+$('formProducto').onsubmit = e => {
+  e.preventDefault();
+  const nombre = $('pNombre').value.trim(), precio = aNumero($('pPrecio').value);
+  if (!nombre) return $('pNombre').focus();
+  if (!precio) return $('pPrecio').focus();
+  S.menu.push({ id: nuevoId(), nombre, precio });
+  e.target.reset();
+  guardar();
+  $('pNombre').focus();
+};
+// Guarda sin redibujar, para no perder el foco ni el toque al pasar de un campo a otro
+$('productos').onchange = e => {
+  const { id, campo } = e.target.dataset, m = S.menu.find(m => m.id === id);
+  if (campo === 'precio') m.precio = aNumero(e.target.value);
+  else m.nombre = e.target.value.trim() || m.nombre;
+  e.target.value = campo === 'precio' ? plata(m.precio) : m.nombre;
+  persistir();
+};
+$('entrada').onchange = e => {
+  S.entrada = aNumero(e.target.value);
+  S.personas.map(entradaDe).filter(i => !i.pago).forEach(i => i.precio = S.entrada);
+  e.target.value = plata(S.entrada);
+  persistir();
+};
+
+function cerrarPersona() { abierta = null; render(); scrollTo(0, scrollLista); }
+addEventListener('popstate', () => { $('dialogo').close(); if (abierta) cerrarPersona(); });
+addEventListener('storage', () => { S = cargar(); abierta = null; render(); });   // abierta en otra pestaña
+
+// ---------- Aplicación en el celular ----------
+navigator.storage?.persist?.();   // pide al navegador que no borre los datos
+navigator.serviceWorker?.register('sw.js').catch(() => {});   // para que abra sin internet
+
+render();
+</script>
+</body>
+</html>

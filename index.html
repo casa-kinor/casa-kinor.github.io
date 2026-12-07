@@ -9,70 +9,70 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Casa Kinor">
-<meta name="theme-color" content="#1b1f4b">
+<meta name="theme-color" content="#170000">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icono-192.png">
-<link rel="apple-touch-icon" href="icono-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Yeseva+One&display=swap">
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap">
 <style>
-/* IDEA: noche de cine en casa. Cada persona es un boleto; el talón es su entrada.
-   Cielo índigo, boletos marfil, luz de proyector color durazno. Siempre de noche. */
-:root { color-scheme:dark; --fondo:#1b1f4b; --caja:#272c63; --linea:#454b8c; --texto:#fff6e6; --suave:#b9bce6;
-        --rojo:#ff9488; --verde:#7fe0ac; --acento:#ffbe98; --tinta:#1b1f4b; --marfil:#fff3dc; --titulo:'Yeseva One',Georgia,serif; }
+/* IDEA: los afiches de Casa Kinor. Rojo y negro, letras gruesas, textura gastada. Cada persona es un boleto. */
+:root { color-scheme:dark; --fondo:#170000; --caja:#2c0707; --linea:#6b2020; --texto:#fff5ec; --suave:#dcb3aa;
+        --rojo:#ff7a6b; --verde:#8fdca8; --acento:#ba0606; --tinta:#170000; --marfil:#fff5ec; --titulo:Anton,Impact,sans-serif; }
 * { box-sizing:border-box; margin:0; min-width:0; -webkit-tap-highlight-color:transparent; }
 [hidden] { display:none !important; }
 html { background:var(--fondo); }
-body { color:var(--texto); background:var(--fondo); font:17px/1.35 Figtree,system-ui,sans-serif; max-width:560px; margin:auto;
+body { color:var(--texto); background:var(--fondo); font:17px/1.35 Barlow,system-ui,sans-serif; max-width:560px; margin:auto;
        padding:calc(12px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom)); }
-button, input, .boton { font:inherit; color:inherit; border:1px solid var(--linea); border-radius:16px; background:var(--caja); min-height:52px; padding:8px 16px; }
+button, input, .boton { font:inherit; color:inherit; border:1px solid var(--linea); border-radius:4px; background:var(--caja); min-height:52px; padding:8px 16px; }
 button { cursor:pointer; touch-action:manipulation; }
 button:active { transform:scale(.97); }
 button:disabled { opacity:.4; }
-:focus-visible { outline:3px solid var(--acento); outline-offset:2px; }
+:focus-visible { outline:3px solid var(--rojo); outline-offset:2px; }
 input::placeholder { color:var(--suave); opacity:1; }
 svg.ico { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-h2 { font:400 23px/1.1 var(--titulo); margin:28px 0 12px; }
+h2 { font:400 25px/1.2 var(--titulo); text-transform:uppercase; letter-spacing:.02em; margin:28px 0 12px; }
 p { color:var(--suave); padding:10px 0; }
 .fila { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
 .crece { flex:1; width:100%; overflow-wrap:anywhere; }
-.fuerte { background:var(--acento); color:var(--tinta); border-color:var(--acento); font-weight:700; }
+.fuerte { background:var(--acento); color:var(--texto); border-color:var(--acento); font:400 18px/1.2 var(--titulo); text-transform:uppercase; letter-spacing:.04em; }
 .ancho { width:100%; margin-top:10px; }
 .boton { display:flex; align-items:center; justify-content:center; text-decoration:none; }
 .wsp { background:#7fe0ac; border-color:#7fe0ac; color:#0d3323; font-weight:700; }
 .peligro { color:var(--rojo); }
 .x { width:52px; flex:none; padding:0; color:var(--suave); }
-.x.fuerte { color:var(--tinta); font-size:24px; }
+.x.fuerte { color:var(--texto); font:700 30px/1 Barlow,sans-serif; }
 .precio { width:112px; flex:none; text-align:right; }
 
-header { position:relative; height:196px; margin:calc(-12px - env(safe-area-inset-top)) -16px 16px; overflow:hidden; }
-header svg { position:absolute; inset:0; width:100%; height:100%; }
-header div { position:absolute; left:20px; bottom:20px; }
-header h1 { font:400 40px/1 var(--titulo); }
-#estado { color:var(--texto); padding:8px 0 0; }
+header { margin:calc(-12px - env(safe-area-inset-top)) -16px 18px; padding:calc(16px + env(safe-area-inset-top)) 16px 14px; background:#c00808 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='260'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='6' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.7'/%3E%3C/filter%3E%3Crect width='560' height='260' filter='url(%23f)' opacity='.17'/%3E%3C/svg%3E") center/cover; }
+header svg { display:block; width:100%; }
+header h1 { border-bottom:9px solid #0a0000; padding-bottom:10px; }
+header div { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:12px; }
+header div svg { width:62px; flex:none; }
+#estado { color:var(--texto); font-weight:700; font-size:16px; text-transform:uppercase; letter-spacing:.12em; padding:0; }
 
-.boleto { display:flex; margin-bottom:10px; border-radius:16px; background:var(--marfil); color:var(--tinta); --c:#c3271b;
+.boleto { display:flex; margin-bottom:10px; border-radius:4px; background:var(--marfil); color:var(--tinta); --c:#ba0606;
   -webkit-mask:radial-gradient(circle 8px at calc(100% - 88px) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at calc(100% - 88px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
   mask:radial-gradient(circle 8px at calc(100% - 88px) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at calc(100% - 88px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat; }
 .boleto.ok { --c:#12704a; }
-.boleto button { border:0; background:none; border-radius:16px; min-height:78px; }
+.boleto button { border:0; background:none; border-radius:4px; min-height:78px; }
 .boleto :focus-visible { outline-color:var(--c); outline-offset:-4px; }
-.persona { flex:1; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; border-left:8px solid var(--c) !important; border-radius:16px 0 0 16px !important; }
-.persona b { font-size:19px; overflow-wrap:anywhere; }
-.persona span { text-align:right; white-space:nowrap; font-weight:700; color:var(--c); }
-.persona small { display:block; color:#5a5c80; font-weight:400; font-size:14px; }
-.boleto .tilde { width:88px; flex:none; padding:4px; font-size:14px; font-weight:600; color:#5a5c80; border-left:2px dashed #c9b994; border-radius:0 16px 16px 0; }
+.persona { flex:1; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; border-left:8px solid var(--c) !important; border-radius:4px 0 0 4px !important; }
+.persona b { font:400 21px/1.2 var(--titulo); text-transform:uppercase; letter-spacing:.02em; overflow-wrap:anywhere; }
+.persona span { flex:none; text-align:right; white-space:nowrap; font-weight:700; color:var(--c); }
+.persona small { display:block; color:#6e4a42; font-weight:400; font-size:14px; }
+.boleto .tilde { width:88px; flex:none; padding:4px; font-size:14px; font-weight:600; color:#6e4a42; border-left:2px dashed #c9b994; border-radius:0 4px 4px 0; }
 .boleto .tilde.si { color:#12704a; }
 .caja { display:grid; place-items:center; flex:none; width:26px; height:26px; margin:0 auto 4px; border:2px solid currentColor; border-radius:50%; }
 .caja::after { content:''; width:12px; height:6px; margin-top:-4px; }
 .si > .caja { background:#12704a; border-color:#12704a; }
 .si > .caja::after { border:solid #fff; border-width:0 0 3px 3px; transform:rotate(-45deg); }
 
-.medio { background:var(--caja); border-radius:18px; padding:4px; gap:4px; }
-.medio button { flex:1; min-height:46px; border:0; background:none; border-radius:14px; color:var(--suave); padding:4px; }
+.medio { background:var(--caja); border-radius:4px; padding:4px; gap:4px; }
+.medio button { flex:1; min-height:46px; border:0; background:none; border-radius:4px; color:var(--suave); padding:4px; }
 .medio .si { background:var(--marfil); color:var(--tinta); font-weight:700; }
 .cabecera { position:sticky; top:0; background:var(--fondo); padding:calc(8px + env(safe-area-inset-top)) 0 8px; margin-top:calc(-8px - env(safe-area-inset-top)); z-index:1; }
-.cabecera b { font:400 25px/1.1 var(--titulo); }
-.cabecera b + b { font:700 19px Figtree,sans-serif; white-space:nowrap; }
+.cabecera b { font:400 25px/1.2 var(--titulo); text-transform:uppercase; }
+.cabecera b + b { font:700 19px Barlow,sans-serif; text-transform:none; white-space:nowrap; }
 .grilla { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .grilla button { min-height:88px; font-weight:700; overflow-wrap:anywhere; background:var(--marfil); border:0; color:var(--tinta); }
 .grilla small { display:block; font-size:16px; font-weight:400; }
@@ -83,39 +83,24 @@ header h1 { font:400 40px/1 var(--titulo); }
 .dato { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--linea); }
 .dato b { white-space:nowrap; }
 
-nav { position:fixed; bottom:calc(12px + env(safe-area-inset-bottom)); left:16px; right:16px; max-width:528px; margin:auto; display:flex; gap:4px; padding:6px; background:#111436; border-radius:26px; z-index:2; box-shadow:0 4px 18px #0b0d2a99; }
-nav button { flex:1; min-height:60px; border:0; border-radius:20px; background:none; color:var(--suave); padding:4px; font-size:14px; }
+nav { position:fixed; bottom:calc(12px + env(safe-area-inset-bottom)); left:16px; right:16px; max-width:528px; margin:auto; display:flex; gap:4px; padding:6px; background:#0a0000; border-radius:4px; z-index:2; box-shadow:0 4px 18px #00000099; }
+nav button { flex:1; min-height:60px; border:0; border-radius:4px; background:none; color:var(--suave); padding:4px; font-size:14px; }
 nav svg { display:block; margin:0 auto 2px; }
-nav .si { background:var(--acento); color:var(--tinta); font-weight:700; }
-dialog { margin:auto; width:min(420px,calc(100% - 32px)); max-height:80%; overflow:auto; border:0; border-radius:24px; padding:22px; background:var(--marfil); color:var(--tinta); }
-dialog::backdrop { background:#0b0d2acc; }
+nav .si { background:var(--acento); color:var(--texto); font-weight:700; }
+dialog { margin:auto; width:min(420px,calc(100% - 32px)); max-height:80%; overflow:auto; border:0; border-radius:4px; padding:22px; background:var(--marfil); color:var(--tinta); }
+dialog::backdrop { background:#000000cc; }
 dialog p { color:inherit; white-space:pre-line; padding:0 0 16px; }
 dialog .fila { margin:0; } dialog button { flex:1; background:none; border-color:#b9a987; }
 dialog .fuerte { background:var(--tinta); border-color:var(--tinta); color:var(--texto); }
-#toast { position:fixed; left:16px; right:16px; bottom:calc(110px + env(safe-area-inset-bottom)); max-width:400px; margin:auto; padding:14px; border-radius:16px; background:var(--marfil); color:var(--tinta); text-align:center; font-weight:600; z-index:3; }
+#toast { position:fixed; left:16px; right:16px; bottom:calc(110px + env(safe-area-inset-bottom)); max-width:400px; margin:auto; padding:14px; border-radius:4px; background:var(--marfil); color:var(--tinta); text-align:center; font-weight:600; z-index:3; }
 </style>
 </head>
 <body>
 
 <section id="noche">
   <header>
-    <svg viewBox="0 0 400 196" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#343a91"/><stop offset="1" stop-color="#1b1f4b"/></linearGradient>
-        <radialGradient id="luz"><stop stop-color="#fff3dc"/><stop offset="1" stop-color="#ffbe98"/></radialGradient>
-        <linearGradient id="haz"><stop stop-color="#ffbe98" stop-opacity="0"/><stop offset="1" stop-color="#ffbe98" stop-opacity=".4"/></linearGradient>
-      </defs>
-      <path fill="url(#cielo)" d="M0 0h400v196H0z"/>
-      <path fill="url(#haz)" d="M0 -20 318 96 0 150z"/>
-      <g fill="#fff3dc"><circle cx="32" cy="30" r="1.5"/><circle cx="112" cy="20" r="2"/><circle cx="196" cy="40" r="1.5"/><circle cx="240" cy="16" r="1.5"/></g>
-      <circle cx="314" cy="92" r="70" fill="url(#luz)"/>
-      <g fill="none" stroke="#1b1f4b" stroke-linecap="round">
-        <path stroke-width="9" d="M300 132C258 122 262 82 276 70c10-9 8-24-4-26M328 132c42-10 38-50 24-62-10-9-8-24 4-26"/>
-        <path stroke-width="7" d="M268 62h92"/><path stroke-width="11" d="M296 135h36"/>
-        <path stroke-width="2.5" d="M302 64v68M310 64v68M318 64v68M326 64v68"/>
-      </g>
-    </svg>
-    <div><h1>Casa<br>Kinor</h1><p id="estado"></p></div>
+    <h1 aria-label="Casa Kinor"><svg viewBox="0 0 360 72" aria-hidden="true"><text y="70" font-family="Anton,Impact,sans-serif" font-size="80" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#0a0000">CASA KINOR</text></svg></h1>
+    <div><p id="estado"></p><svg viewBox="66 58 658 544" aria-hidden="true"><mask id="k"><path fill="#fff" d="M138 62h130v536H138z"/><circle cx="198" cy="335" r="143"/><path fill="#fff" d="M510 62h155L488 244H325zM322 262h146v146H322zM480 294l54-24v124l-54-22zM554 272l166-78v276l-166-76zM338 426h132l18-12 177 184H505z"/><circle cx="198" cy="335" r="143"/><circle cx="198" cy="335" r="127" fill="#fff"/><g><circle cx="140" cy="279" r="32"/><circle cx="252" cy="279" r="32"/><circle cx="140" cy="390" r="32"/><circle cx="252" cy="390" r="32"/><circle cx="198" cy="335" r="22"/><circle cx="402" cy="335" r="31"/></g></mask><path fill="#fff5ec" mask="url(#k)" d="M0 0h800v700H0z"/></svg></div>
   </header>
   <button id="instalar" class="fuerte ancho" style="margin:0 0 16px" data-a="instalar" hidden>Instalar la app</button>
   <form id="formPersona" class="fila">

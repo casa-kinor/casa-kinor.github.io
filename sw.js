@@ -1,8 +1,8 @@
 // Guarda la app en el celular para que abra sin internet.
 // Abre siempre la copia guardada y baja la nueva por detrás: los cambios se ven la próxima vez que se abre.
 const CACHE = 'casa-kinor';
-const ARCHIVOS = ['./', 'manifest.json', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
-const LETRAS = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Yeseva+One&display=swap';
+const ARCHIVOS = ['./', 'manifest.json', 'logo-180.png', 'logo-192.png', 'logo-512.png'];
+const LETRAS = 'https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap';
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);

@@ -46,9 +46,12 @@ p { color:var(--suave); padding:10px 0; }
 header { margin:calc(-12px - env(safe-area-inset-top)) -16px 18px; padding:calc(16px + env(safe-area-inset-top)) 16px 14px; background:#c00808 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='260'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='6' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -3.7'/%3E%3C/filter%3E%3Crect width='560' height='260' filter='url(%23f)' opacity='.17'/%3E%3C/svg%3E") center/cover; }
 header svg { display:block; width:100%; }
 header h1 { border-bottom:9px solid #0a0000; padding-bottom:10px; }
-header div { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:12px; }
+header > div { display:flex; align-items:center; gap:12px; padding-top:12px; }
 header div svg { width:62px; flex:none; }
-#estado { color:var(--texto); font-weight:700; font-size:16px; text-transform:uppercase; letter-spacing:.12em; padding:0; }
+#pelicula { color:var(--texto); font:400 23px/1.15 var(--titulo); text-transform:uppercase; padding:0 0 4px; }
+#fecha { flex:none; text-align:center; padding:6px 8px; border-radius:4px; background:var(--marfil); color:var(--tinta); font-weight:700; font-size:12px; line-height:1.15; text-transform:uppercase; }
+#fecha b { display:block; font:400 30px/1.1 var(--titulo); }
+#estado { color:var(--texto); font-weight:700; font-size:15px; line-height:1.25; text-transform:uppercase; letter-spacing:.06em; padding:0; }
 
 .boleto { display:flex; margin-bottom:10px; border-radius:4px; background:var(--marfil); color:var(--tinta); --c:#ba0606;
   -webkit-mask:radial-gradient(circle 8px at calc(100% - 88px) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at calc(100% - 88px) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
@@ -102,7 +105,7 @@ dialog .fuerte { background:var(--tinta); border-color:var(--tinta); color:var(-
 <section id="noche">
   <header>
     <h1 aria-label="Casa Kinor"><svg viewBox="0 0 360 72" aria-hidden="true"><text y="70" font-family="Anton,Impact,sans-serif" font-size="80" textLength="360" lengthAdjust="spacingAndGlyphs" fill="#0a0000">CASA KINOR</text></svg></h1>
-    <div><p id="estado"></p><svg viewBox="66 58 658 544" aria-hidden="true"><mask id="k"><path fill="#fff" d="M138 62h130v536H138z"/><circle cx="198" cy="335" r="143"/><path fill="#fff" d="M510 62h155L488 244H325zM322 262h146v146H322zM480 294l54-24v124l-54-22zM554 272l166-78v276l-166-76zM338 426h132l18-12 177 184H505z"/><circle cx="198" cy="335" r="143"/><circle cx="198" cy="335" r="127" fill="#fff"/><g><circle cx="140" cy="279" r="32"/><circle cx="252" cy="279" r="32"/><circle cx="140" cy="390" r="32"/><circle cx="252" cy="390" r="32"/><circle cx="198" cy="335" r="22"/><circle cx="402" cy="335" r="31"/></g></mask><path fill="#fff5ec" mask="url(#k)" d="M0 0h800v700H0z"/></svg></div>
+    <div><div class="crece"><p id="pelicula"></p><p id="estado"></p></div><div id="fecha"></div><svg viewBox="66 58 658 544" aria-hidden="true"><mask id="k"><path fill="#fff" d="M138 62h130v536H138z"/><circle cx="198" cy="335" r="143"/><path fill="#fff" d="M510 62h155L488 244H325zM322 262h146v146H322zM480 294l54-24v124l-54-22zM554 272l166-78v276l-166-76zM338 426h132l18-12 177 184H505z"/><circle cx="198" cy="335" r="143"/><circle cx="198" cy="335" r="127" fill="#fff"/><g><circle cx="140" cy="279" r="32"/><circle cx="252" cy="279" r="32"/><circle cx="140" cy="390" r="32"/><circle cx="252" cy="390" r="32"/><circle cx="198" cy="335" r="22"/><circle cx="402" cy="335" r="31"/></g></mask><path fill="#fff5ec" mask="url(#k)" d="M0 0h800v700H0z"/></svg></div>
   </header>
   <button id="instalar" class="fuerte ancho" style="margin:0 0 16px" data-a="instalar" hidden>Instalar la app</button>
   <button id="faltaPrecio" class="fuerte ancho" style="margin:0 0 16px" data-a="tab" data-id="menu" hidden>Falta poner el precio de la entrada</button>
@@ -118,6 +121,8 @@ dialog .fuerte { background:var(--tinta); border-color:var(--tinta); color:var(-
 <section id="resumen" hidden></section>
 
 <section id="menu" hidden>
+  <h2>Película de hoy</h2>
+  <input id="nombrePelicula" class="ancho" style="margin:0" placeholder="¿Qué proyectamos?" aria-label="Película de hoy" autocomplete="off">
   <h2>Precio de la entrada</h2>
   <input id="entrada" class="ancho" style="margin:0" inputmode="numeric" aria-label="Precio de la entrada">
   <h2>Productos, combos y promos</h2>
@@ -239,7 +244,11 @@ const toggleMedio = () => `<p class="guia">¿Cómo paga?</p><div class="fila med
 
 function verNoche() {
   const t = totales();
-  $('estado').textContent = !t.personas ? 'Que empiece la función' : `${t.personas} ${t.personas === 1 ? 'persona' : 'personas'}, ${t.pendiente ? 'faltan ' + plata(t.pendiente) : 'todo cobrado'}`;
+  $('estado').textContent = !t.personas ? 'Que empiece la proyección' : `${t.personas} ${t.personas === 1 ? 'persona' : 'personas'}, ${t.pendiente ? 'faltan ' + plata(t.pendiente) : 'todo cobrado'}`;
+  $('pelicula').textContent = S.pelicula ? 'Hoy: ' + S.pelicula : '';
+  $('pelicula').hidden = !S.pelicula;
+  const fecha = new Date(S.fecha || Date.now()), parte = o => fecha.toLocaleDateString('es-AR', o);
+  $('fecha').innerHTML = `${parte({ weekday: 'long' })}<b>${fecha.getDate()}</b>${parte({ month: 'long' })}`;
   $('faltaPrecio').hidden = S.entrada > 0;
   const q = normal($('buscar').value.trim());
   const gente = S.personas.filter(p => normal(p.nombre).includes(q))
@@ -297,11 +306,12 @@ function verResumen() {
     <button class="ancho" data-a="exportar">Copiar resumen</button>
     <button class="peligro ancho" data-a="cerrar" ${t.personas ? '' : 'disabled'}>Cerrar noche</button>
     <h2>Noches anteriores</h2>
-    ${S.historial.map(h => `<div class="dato"><span>${dia(h.fecha)}<br><small>${h.personas} personas · cobrado ${plata(h.cobrado)}${
+    ${S.historial.map(h => `<div class="dato"><span>${dia(h.fecha)}${h.pelicula ? ' · ' + esc(h.pelicula) : ''}<br><small>${h.personas} personas · cobrado ${plata(h.cobrado)}${
       h.deben.length ? '<br>Quedaron debiendo: ' + esc(h.deben.join(', ')) : ''}</small></span><b>${plata(h.vendido)}</b></div>`).join('') || '<p>Todavía no cerraste ninguna.</p>'}`;
 }
 
 function verMenu() {
+  $('nombrePelicula').value = S.pelicula || '';
   $('entrada').value = plata(S.entrada);
   $('productos').innerHTML = S.menu.map(m => `<div class="fila">
     <input class="crece" data-id="${m.id}" data-campo="nombre" value="${esc(m.nombre)}" aria-label="Nombre">
@@ -373,8 +383,8 @@ const acciones = {
     const aviso = deben.length ? `¡OJO! Todavía deben:\n${deben.join('\n')}\n\n` : '';
     if (!await preguntar(aviso + '¿Cerrar la noche? La lista queda vacía.')) return;
     const { personas, vendido, cobrado, pendiente } = totales();
-    S.historial.unshift({ fecha: S.fecha, personas, vendido, cobrado, pendiente, deben });
-    S.personas = []; S.fecha = null;
+    S.historial.unshift({ fecha: S.fecha, pelicula: S.pelicula, personas, vendido, cobrado, pendiente, deben });
+    S.personas = []; S.fecha = null; S.pelicula = '';
     scrollTo(0, 0);
   },
 };
@@ -418,6 +428,7 @@ $('productos').onchange = e => {
 function ponerEntrada() {
   S.personas.map(entradaDe).filter(i => !i.pago || !i.precio).forEach(i => i.precio = S.entrada);
 }
+$('nombrePelicula').oninput = e => { S.pelicula = e.target.value.trim(); persistir(); };
 $('entrada').onchange = e => {
   S.entrada = aNumero(e.target.value);
   ponerEntrada();
@@ -427,6 +438,7 @@ $('entrada').onchange = e => {
 
 function cerrarPersona() { abierta = null; render(); scrollTo(0, scrollLista); }
 addEventListener('popstate', () => { $('dialogo').close(); if (abierta) cerrarPersona(); });
+addEventListener('visibilitychange', verNoche);   // al volver a la app, actualiza la fecha
 addEventListener('storage', () => { S = cargar(); abierta = null; render(); });   // abierta en otra pestaña
 
 // ---------- Aplicación en el celular ----------
